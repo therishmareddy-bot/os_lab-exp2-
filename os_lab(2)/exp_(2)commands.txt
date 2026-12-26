@@ -1,0 +1,91 @@
+2A. Inspect and modify permissions
+mkdir -p ~/os-lab/s2
+cd ~/os-lab/s2
+printf "Permission demo\n" > access.txt
+ls -l access.txt
+chmod u=rw,g=r,o= access.txt
+ls -l access.txt
+chmod 640 access.txt
+ls -l access.txt
+
+
+==>Symbolic versus octal
+chmod u+x access.txt
+chmod go-w access.txt
+chmod 600 access.txt
+ls -l access.txt
+
+==>Ownership: chown
+cd ~/os-lab/s2
+id
+ls -l access.txt
+chown "$(id -un):$(id -gn)" access.txt
+ls -l access.txt
+
+==>umask: default permissions
+(umask 022; mkdir -p mask022; touch mask022/new.txt;
+    ls -ld mask022; ls -l mask022/new.txt)
+(umask 077; mkdir -p mask077; touch mask077/new.txt;
+    ls -ld mask077; ls -l mask077/new.txt)
+
+==>2B. Process monitoring and job control
+ps
+ps -f
+top
+sleep 120 &
+jobpid=$!
+ps -p "$jobpid"
+jobs -l
+fg
+jobs
+bg
+jobs
+kill "$jobpid"
+wait "$jobpid"
+jobs
+
+
+==>Shell script: automatic file backup
+
+mkdir -p ~/os-lab/s2/script-lab
+cd ~/os-lab/s2/script-lab
+touch a.txt b.txt
+nano backup.sh
+
+Enter the following script (also supplied in the code package). Save with Ctrl+O, Enter; exit with Ctrl+X.
+#!/usr/bin/env bash
+set -u
+mkdir -p backup || exit 1
+count=0
+for file in *.txt; do
+    [ -f "$file" ] || continue
+    if [ -e "backup/$file" ]; then
+        printf 'Skipped: %s (exists)\n' "$file"
+    elif cp -- "$file" backup/; then
+        printf 'Copied: %s\n' "$file"
+        count=$((count + 1))
+    else
+        printf 'Copy failed: %s\n' "$file" >&2
+        exit 1
+    fi
+done
+
+echo "Files copied: $count"
+chmod u+x backup.sh
+./backup.sh
+ls backup
+./backup.sh
+
+
+
+
+
+
+
+
+
+
+
+
+
+
